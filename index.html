@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TDEE & Protein Calculator</title>
+    <style>
+          /* Reset sederhana */
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#7dd3fc; --muted:#93c5fd;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      background: linear-gradient(180deg,#071124 0%, #081226 100%);
+      color:#e6eef8; margin:0; padding:28px; min-height:100vh;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .container{
+      width:100%; max-width:920px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px; padding:22px; box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+      display:grid; grid-template-columns: 1fr 420px; gap:18px;
+    }
+    header h1{margin:0 0 6px 0; font-size:20px}
+    header p{margin:0; font-size:13px; color:var(--muted)}
+    label{display:block; font-size:13px; margin:8px 0 6px}
+    input[type="number"], select{
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass); color:inherit; font-size:14px;
+    }
+    .row{display:flex; gap:12px}
+    .col{flex:1}
+    .card{background:rgba(255,255,255,0.02); padding:14px; border-radius:10px}
+    .btn{
+      display:inline-block; padding:10px 14px; border-radius:10px; cursor:pointer;
+      background:linear-gradient(90deg,var(--accent),#60a5fa); color:#04263b; font-weight:600; border:none;
+      margin-top:10px;
+    }
+    .small{font-size:13px; color:var(--muted)}
+    .result{background:linear-gradient(180deg, rgba(96, 203, 253, 0.08), rgba(96, 191, 250, 0.03)); color:#155a85; padding:12px; border-radius:8px; margin-bottom:8px}
+    .muted-block{font-size:13px; color:var(--muted); margin-top:6px}
+    footer{font-size:12px; color:var(--muted); margin-top:12px}
+    @media (max-width:920px){
+      .container{grid-template-columns:1fr; padding:16px}
+    }
+   </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="TDEE and Protein Calculator">
+    <div>
+      <header>
+        <h1>Penghitung TDEE & Protein Harian</h1>
+        <p>Masukkan data di bawah — hasil akan muncul secara instan.</p>
+      </header>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="row">
+          <div class="col">
+            <label for="sex">Jenis Kelamin</label>
+            <select id="sex" aria-label="Jenis kelamin">
+              <option value="male">Laki-laki</option>
+              <option value="female">Perempuan</option>
+              </select>
+          </div>
+          <div class="col">
+            <label for="age">Usia (tahun)</label>
+            <input id="age" type="number" min="10" max="120" value="25" />
+          </div>
+        </div>
+
+         <div class="row">
+          <div class="col">
+            <label for="weight">Berat (kg)</label>
+            <input id="weight" type="number" min="20" step="0.1" value="70" />
+          </div>
+          <div class="col">
+            <label for="height">Tinggi (cm)</label>
+            <input id="height" type="number" min="100" step="0.1" value="175" />
+          </div>
+        </div>
+
+        <label for="activity">Level Aktivitas</label>
+        <select id="activity">
+          <option value="1.2">Sangat ringan (jarang olahraga)</option>
+          <option value="1.375">Ringan (1-3x/minggu)</option>
+          <option value="1.55" selected>Sedang (3-5x/minggu)</option>
+          <option value="1.725">Aktif (6-7x/minggu)</option>
+          <option value="1.9">Sangat aktif (latihan intens)</option>
+        </select>
+
+         <label for="goal">Tujuan</label>
+        <select id="goal">
+          <option value="lose">Menurunkan berat (-500 kcal)</option>
+          <option value="maintain" selected>Menjaga berat</option>
+          <option value="gain">Menaikkan berat (+300 kcal)</option>
+        </select>
+
+        <label for="proteinPreference">Preferensi protein / aktivitas</label>
+        <select id="proteinPreference">
+          <option value="0.8">Sedentary / ringan — 0.8 g/kg</option>
+          <option value="1.2">Aktif ringan — 1.2 g/kg</option>
+          <option value="1.6" selected>Latihan & kekuatan — 1.6 g/kg</option>
+          <option value="2.0">Atlet / massa tinggi — 2.0 g/kg</option>
+        </select>
+
+        <div style="margin-top:8px;">
+          <button id="calcBtn" class="btn" type="button">Hitung Sekarang</button>
+          <button id="copyBtn" class="btn" style="background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04)">Salin Hasil</button>
+        </div>
+
+        <div class="muted-block">
+          <strong>Catatan singkat:</strong> BMR dihitung dengan metode <em>Mifflin–St Jeor</em>. Protein direkomendasikan berdasarkan berat badan (gram per kg).
+        </div>
+      </div>
+
+      <footer>
+        Formula: BMR Mifflin–St Jeor — Laki-laki: 10×berat + 6.25×tinggi − 5×usia + 5. Perempuan: ... −161. TDEE = BMR × faktor aktivitas.
+      </footer>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h3 style="margin:0 0 8px 0">Hasil</h3>
+
+        <div id="resultsArea" aria-live="polite">
+          <div class="small">Belum ada perhitungan — klik <strong>Hitung Sekarang</strong>.</div>
+        </div>
+
+        <hr style="border:none;margin:12px 0;border-top:1px solid rgba(255,255,255,0.03)">
+
+        <div>
+          <h4 style="margin:0 0 8px 0">Penjelasan singkat</h4>
+          <p class="small" style="margin:0 0 8px 0">
+            - BMR: kalori minimum tubuh saat istirahat. <br>
+            - TDEE: kebutuhan total per hari setelah memperhitungkan aktivitas. <br>
+            - Protein: penting untuk pemeliharaan & pertumbuhan otot; dihitung gram/kg berat badan.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Helper: format number with thousand separator and round
+    function fmt(n, dp=0){
+      if (!isFinite(n)) return '-';
+      return Number(Math.round(n * Math.pow(10, dp)) / Math.pow(10, dp)).toLocaleString('en-US', {maximumFractionDigits: dp});
+    }
+
+    function calc() {
+  const sex = document.getElementById('sex').value;
+  const age = Number(document.getElementById('age').value);
+  const weight = Number(document.getElementById('weight').value);
+  const height = Number(document.getElementById('height').value);
+  const activityFactor = Number(document.getElementById('activity').value);
+  const goal = document.getElementById('goal').value;
+  const proteinFactor = Number(document.getElementById('proteinPreference').value);
+
+  if (!age || !weight || !height || age < 10 || weight < 20 || height < 100) {
+    showMessage('Masukkan usia, berat, dan tinggi yang wajar.', true);
+    return;
+  }
+
+  const bmr =
+    (10 * weight) +
+    (6.25 * height) -
+    (5 * age) +
+    (sex === 'male' ? 5 : -161);
+
+  const tdee = bmr * activityFactor;
+
+  let targetCal = tdee;
+  let goalNote = 'Menjaga berat saat ini';
+
+  if (goal === 'lose') {
+    targetCal -= 500;
+    goalNote = '-500 kkal (defisit moderat)';
+  } else if (goal === 'gain') {
+    targetCal += 300;
+    goalNote = '+300 kkal (surplus ringan)';
+  }
+
+  const proteinGrams = proteinFactor * weight;
+  const proteinCalories = proteinGrams * 4;
+  const proteinPercentOfTarget = (proteinCalories / targetCal) * 100;
+
+  const resultsArea = document.getElementById('resultsArea');
+
+  resultsArea.innerHTML = `
+    <div class="result">
+      <strong>BMR:</strong> ${fmt(bmr, 0)} kkal / hari
+    </div>
+
+    <div class="result">
+      <strong>TDEE:</strong> ${fmt(tdee, 0)} kkal / hari
+      <div class="small">Faktor aktivitas: ${activityFactor}</div>
+    </div>
+
+    <div class="result">
+      <strong>Kalori Target:</strong> ${fmt(targetCal, 0)} kkal
+      <div class="small">${goalNote}</div>
+    </div>
+
+    <div class="result">
+      <strong>Protein:</strong> ${fmt(proteinGrams, 1)} g / hari
+      <div class="small">
+        ≈ ${fmt(proteinCalories, 0)} kkal (${fmt(proteinPercentOfTarget, 1)}%)
+      </div>
+    </div>
+
+    <div class="small" style="margin-top:10px;">
+      Tip: bagi protein ke beberapa waktu makan untuk hasil optimal.
+    </div>
+  `;
+}
+
+    function showMessage(msg, isError=false){
+      const resultsArea = document.getElementById('resultsArea');
+      resultsArea.innerHTML = `<div class="small" style="color:${isError? '#ffb4b4':'var(--muted)'}">${msg}</div>`;
+    }
+
+    // Event listeners
+    document.getElementById('calcBtn').addEventListener('click', calc);
+
+    // Jalankan pertama kali (dengan default values)
+    calc();
+
+    // Salin hasil ke clipboard
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const resultsText = document.getElementById('resultsArea').innerText;
+      navigator.clipboard.writeText(resultsText).then(() => {
+        alert('Hasil disalin ke clipboard!');
+      }).catch(() => {
+        alert('Tidak dapat menyalin (browser mungkin membatasi).');
+      });
+    });
+
+    // Keyboard: Enter untuk menghitung
+    Array.from(document.querySelectorAll('input, select')).forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { calc(); }
+      });
+    });
+  </script>
+</body>
+</html>
